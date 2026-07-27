@@ -1,52 +1,39 @@
-// import express from "express";
-// import {createServer} from "node:http";
-// import { connectToSocket } from "./controllers/socketManager.js";
+import express from "express";
+import {createServer} from "node:http";
+import {Server} from "socket.io";
+import mongoose from "mongoose";
+import cors from "cors";
+import userRoutes from "./routes/users.routes.js";
 
-// import {Server} from "socket.io";
-
-// import mongoose from "mongoose";
- 
-// import cors from "cors";
-
-// import userRoutes from "./routes/users.routes.js";
-
-// const app=express();
-// const server=createServer(app);
-// const io=connectToSocket(server);
-
-// app.set("port",(process.env.PORT||8000));
-// app.use(cors());
-
-// app.use(express.json({limit:"40kb"}));
-// app.use(express.urlencoded({limit:"40kb",extended:true}));
-
-// app.use("/api/v1/users",userRoutes);
+import {connectToSocket} from "./controllers/socketManager.js";
 
 
-// const start=async()=>{
-//     const connectionDb=await mongoose.connect("mongodb+srv://mbastembaste_db_user:P4e2RznPkZmZLF8O@cluster0.nweeuwz.mongodb.net/?appName=Cluster0");
-//     console.log(`MONGO Connected DB Host:${connectionDb.connection.host}`);
-//     server.listen(app.get("port"),()=>{
-//         console.log("LISTEN ON PORT 8000");
-//     })
-// }
+const app=express();
+const server=createServer(app);
+const io=connectToSocket(server);
 
-// start();
+app.set("port",(process.env.PORT||8000));
+app.use(cors());
+app.use(express.json({limit:"40kb"}));
+app.use(express.urlencoded({limit:"40kb",extended:true}));
 
-import dotenv from "dotenv";
+app.use("/api/v1/users",userRoutes);
 
-dotenv.config();
 
-const start = async () => {
-  const connectionDb = await mongoose.connect(
-    process.env.MONGO_URL
-  );
+app.get("/home",(req,res)=>{
+    return res.json({"hello":"Shiva"})
+});
 
-  console.log(
-    `MONGO Connected DB Host:${connectionDb.connection.host}`
-  );
+const start=async()=>{
+    app.set("mongo_user")
+    const connectionDb=await mongoose.connect("mongodb://mbastembaste_db_user:RDQ6ySVHnTLVCuhD@ac-w351jf2-shard-00-00.kzyo3ul.mongodb.net:27017,ac-w351jf2-shard-00-01.kzyo3ul.mongodb.net:27017,ac-w351jf2-shard-00-02.kzyo3ul.mongodb.net:27017/?ssl=true&replicaSet=atlas-ttrzm3-shard-0&authSource=admin&appName=Cluster0");
+    console.log(`MONGO Connected DB Host: ${connectionDb.connection.host}`)
+    server.listen(app.get("port"),()=>{
+        console.log("LISTENING ON PORT 8000");
+    })
 
-  server.listen(app.get("port"), () => {
-    console.log("LISTEN ON PORT 8000");
-  });
-};
+
+}
+
+
+start();
